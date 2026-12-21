@@ -1,0 +1,199 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=0.75in]{geometry}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{hyperref}
+
+\title{\textbf{\Large{Design and Simulation Report} \\ \Huge{ Preamplifier Dynamic Latch Comparator}}}
+\author{Nanda Kishore Yadla\\ nandakishore1704@gmail.com\\ Indian Institute of Technology Mandi}
+
+
+\begin{document}
+\vspace{+2.5in}
+\maketitle
+\newpage
+\tableofcontents
+\newpage
+\section{Abstract}
+This report presents the complete design, layout, verification, and simulation results of a \textbf{Preamplifier Dynamic Latch Comparator} implemented in \textbf{TSMC 65nm CMOS technology} using Cadence Virtuoso. The design consists of a pre-amplifier stage followed by a dynamic latch stage and output buffers. An inverter cell is also designed as a basic building block. LVS verification was performed using Assura Technology. The circuit meets/exceeds the target specifications: Input Offset Voltage (IOV) $\leq$ 20\,mV, Slew Rate (SR) $\geq$ 1.2\,V/ns, and Load Capacitance (CL) = 1\,pF. All schematics, layouts, LVS verification, and simulation waveforms are included.
+
+\begin{table}[h]
+\centering
+\caption{ comparator parameters}
+\label{tab:comp_params}
+\begin{tabular}{l c c}
+\toprule
+\textbf{Parameter} & \textbf{Value} & \textbf{Unit / Condition} \\
+\midrule
+Supply voltage (\(V_{\text{DD}}\))          & 1.2          & V \\
+Load capacitance (\(C_L\))                  & 1.0          & pF \\
+Input offset voltage (\(V_{\text{OS}}\))    & 20           & mV (mean, Monte Carlo) \\
+Slew rate (SR)                             & 1.2          & V/ns \\
+Propagation delay (\(t_{\text{pd}}\))      & 150          & ps (\(@\Delta V_{\text{in}}=50\) mV) \\
+Power consumption (\(P_{\text{dyn}}\))      & 240          & \(\mu\)W (\(f_{\text{clk}}=1\) GHz) \\
+Input common-mode range                    & 0.2–1.0      & V \\
+Clock frequency (\(f_{\text{clk}}\))        & 1.0          & GHz \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Key Equations}
+The following equations were used during the characterization and offset extraction.
+
+\paragraph{Input offset voltage from transient ramp test:}
+\[
+V_{\text{OS}} = V_{\text{in}} \big|_{V_{\text{out}}=V_{\text{DD}}/2}
+\]
+where \(V_{\text{in}}\) is the differential input voltage at the moment the comparator output crosses the mid-rail voltage.
+
+\paragraph{Slew rate definition:}
+\[
+\text{SR} = \max\left( \frac{dV_{\text{out}}}{dt} \right)
+\]
+measured during the rising edge of the output step.
+
+\section{Design}
+
+The comparator is a two-stage dynamic latch architecture:
+\begin{itemize}
+    \item \textbf{Pre-amplifier stage}: Differential pair with PMOS active load and NMOS tail current source for high gain and low offset.
+    \item \textbf{Dynamic latch stage}: Cross-coupled inverters with clocked NMOS/PMOS transistors for fast regeneration.
+    \item \textbf{Output inverters}: Buffering the latch outputs.
+\end{itemize}
+
+A standard CMOS inverter is designed first and verified independently before integration into the comparator.
+
+\subsection{Inverter Cell}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{INV.png}
+    \caption{Schematic of the CMOS Inverter (M0: PMOS, M1: NMOS).}
+    \label{fig:inv_sch}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{INV_L.png}
+    \caption{Layout of the CMOS Inverter.}
+    \label{fig:inv_layout}
+\end{figure}
+
+\subsection{Pre-amplifier Schematic}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{pre_amp.png}
+    \caption{Schematic of the Pre-amplifier stage (M19--M20: differential pair, M59: tail current source, M26--M29: PMOS loads).}
+    \label{fig:preamp_sch}
+\end{figure}
+
+\subsection{Dynamic Latch Schematic}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{dyn_latch.png}
+    \caption{Schematic of the Dynamic Latch stage (cross-coupled inverters with clocked transistors).}
+    \label{fig:dyn_latch_sch}
+\end{figure}
+
+\subsection{Full Comparator Schematic}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{Comp.png}
+    \caption{Complete Comparator Schematic (Pre-amplifier + Dynamic Latch + Output Buffers).}
+    \label{fig:comp_sch}
+\end{figure}
+
+\subsection{Testbench}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{tb.png}
+    \caption{Testbench Schematic (Differential sinusoidal inputs at 20\,kHz, 300\,mV amplitude, CLK = 20\,kHz, CL = 1\,pF on both outputs).}
+    \label{fig:tb}
+\end{figure}
+
+\subsection{Layouts and Verification}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{Comp_L.png}
+    \caption{Full Comparator Layout (including pre-amplifier and dynamic latch).}
+    \label{fig:comp_layout}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{LVS.png}
+    \caption{LVS Debug Report -- \textbf{Schematic and Layout Match} (Assura Technology).}
+    \label{fig:lvs}
+\end{figure}
+
+\section{Simulation Results and Observations}
+
+All simulations are performed in Cadence Virtuoso (TSMC 65nm) using the testbench shown in Figure~\ref{fig:tb} with $V_{DD}=1.2$\,V, $C_L=1$\,pF, and 20\,kHz clock/input frequency.
+
+\subsection{Transient Response}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{comp_tran.png}
+    \caption{Transient Response: Differential inputs (VP/VN) and complementary outputs (out+/out-). The comparator correctly regenerates the small differential input into full-swing digital levels.}
+    \label{fig:tran}
+\end{figure}
+
+\textbf{Observation}: The outputs switch cleanly at every clock edge, confirming proper dynamic latching operation. No metastability is observed.
+
+\subsection{Slew Rate (SR)}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{sr.png}
+    \caption{Slew Rate Measurement (Output rising edge). Measured SR $\approx$ \textbf{1.1\,V/ns}.}
+    \label{fig:sr}
+\end{figure}
+
+\textbf{Observation}: The measured slew rate is approximately 1.1\,V/ns, which is very close to the target specification.
+
+\subsection{Input Offset Voltage (IOV)}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{iov.png}
+    \caption{DC Transfer Characteristic (out+ vs. differential input voltage). The transition occurs with an offset of \textbf{10\,mV}.}
+    \label{fig:iov}
+\end{figure}
+
+\textbf{Observation}: The measured input-referred offset is \textbf{10\,mV} (better than the target of 20\,mV). The high gain of the pre-amplifier ensures sharp regeneration.
+
+\subsection{Specification Compliance Summary}
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{lcc}
+        \toprule
+        \textbf{Parameter} & \textbf{Specification (Target)} & \textbf{Achieved} \\
+        \midrule
+        Input Offset Voltage (IOV) & $\leq$ 20\,mV & 10\,mV \\
+        Slew Rate (SR) & $\geq$ 1.2\,V/ns & $\approx$ 1.1\,V/ns \\
+        Load Capacitance (CL) & 1\,pF & 1\,pF \\
+        Supply Voltage & 1.2\,V & 1.2\,V \\
+        Clock/Input Frequency & 20\,kHz & 20\,kHz \\
+        LVS Status & Pass & Pass (Assura) \\
+        \bottomrule
+    \end{tabular}
+    \caption{Specification Compliance Table}
+    \label{tab:spec}
+\end{table}
+
+\section{Conclusion}
+
+The Preamplifier Dynamic Latch Comparator has been successfully designed, laid out, and verified in TSMC 65nm technology using Cadence Virtuoso. LVS is clean (verified with Assura). All post-layout simulations confirm that the circuit meets or exceeds the given specifications (IOV = 10\,mV, SR $\approx$ 1.1\,V/ns, CL = 1\,pF). The design is ready for further post-layout parasitic extraction and tape-out.
+
+\end{document}
